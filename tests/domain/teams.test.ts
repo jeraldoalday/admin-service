@@ -11,6 +11,31 @@ import {
   teamIdBySlug,
 } from '../helpers';
 
+describe('searching the teams a user belongs to', () => {
+  it('matches a name or slug case-insensitively and ignores surrounding whitespace', () => {
+    const mira = miraActor();
+    teams.createTeam(mira, { name: 'Field Ops' });
+    teams.createTeam(mira, { name: 'Support' });
+
+    expect(teams.listTeamsForUser(mira, { search: '  FIELD ' }).items.map((t) => t.name)).toEqual([
+      'Field Ops',
+    ]);
+    expect(teams.listTeamsForUser(mira, { search: 'field-ops' }).total).toBe(1);
+    expect(teams.listTeamsForUser(mira, { search: 'nothing-like-this' }).total).toBe(0);
+  });
+
+  it('treats a blank search as no filter and never reveals teams the user is not in', () => {
+    const mira = miraActor();
+    teams.createTeam(mira, { name: 'Support' });
+    teams.createTeam(danaActor(), { name: 'Support Secret' });
+
+    expect(teams.listTeamsForUser(mira, { search: '   ' }).total).toBe(
+      teams.listTeamsForUser(mira).total,
+    );
+    expect(teams.listTeamsForUser(mira, { search: 'secret' }).total).toBe(0);
+  });
+});
+
 describe('creating a team', () => {
   it('makes the creator its owner', () => {
     const mira = miraActor();

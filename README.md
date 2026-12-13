@@ -52,7 +52,7 @@ data** in the sidebar puts it back to the seeded dataset and signs you out.
 | `/sign-in`        | public         | Sign in or register; the first account ever created becomes an admin   |
 | `/`               | signed in      | Overview — your teams, and for admins the platform totals and activity |
 | `/account`        | signed in      | Your own display name and password                                     |
-| `/teams`          | signed in      | Teams you belong to, and the form that creates one                     |
+| `/teams`          | signed in      | Teams you belong to (searchable), and the form that creates one        |
 | `/teams/:teamId`  | member         | One team: members, invites, API keys, activity, and settings           |
 | `/invites/:token` | signed in      | Accept an invite addressed to your account's email                     |
 | `/users`          | platform admin | Every account: search, filter, sort, edit, delete                      |

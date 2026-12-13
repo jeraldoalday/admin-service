@@ -4,7 +4,7 @@ import { useActor } from '@/app/sessionContext';
 import { useLiveQuery } from '@/app/store';
 import { Pagination } from '@/components/DataTable';
 import { PageHeader } from '@/components/Layout';
-import { Badge, Card, EmptyState, ErrorNotice, Field } from '@/components/ui';
+import { Badge, Card, EmptyState, ErrorNotice, Field, Toolbar } from '@/components/ui';
 import { teams, toErrorMessage } from '@/domain';
 import { formatDate } from '@/lib/format';
 
@@ -14,8 +14,9 @@ export function TeamsPage(): ReactNode {
   const [page, setPage] = useState(1);
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
 
-  const result = useLiveQuery(() => teams.listTeamsForUser(actor, { page, pageSize: 10 }));
+  const result = useLiveQuery(() => teams.listTeamsForUser(actor, { page, pageSize: 10, search }));
 
   function handleCreate(event: FormEvent): void {
     event.preventDefault();
@@ -55,8 +56,26 @@ export function TeamsPage(): ReactNode {
       </Card>
 
       <Card title="Your teams">
+        <Toolbar>
+          <Field label="Search">
+            <input
+              type="search"
+              value={search}
+              placeholder="Team name or slug"
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+            />
+          </Field>
+        </Toolbar>
+
         {result.items.length === 0 ? (
-          <EmptyState>You are not a member of any team yet.</EmptyState>
+          <EmptyState>
+            {search.trim()
+              ? 'No teams match this search.'
+              : 'You are not a member of any team yet.'}
+          </EmptyState>
         ) : (
           <ul className="list">
             {result.items.map((team) => (

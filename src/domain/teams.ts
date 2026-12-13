@@ -140,10 +140,12 @@ export function createTeam(actor: Actor, rawInput: CreateTeamInput): TeamWithRol
 
 export function listTeamsForUser(
   actor: Actor,
-  rawQuery: { page?: number; pageSize?: number } = {},
+  rawQuery: { page?: number; pageSize?: number; search?: string } = {},
 ): PaginatedResult<TeamWithRole> {
   const current = requireActor(actor);
-  const query = parseInput(paginationSchema, rawQuery);
+  const { search: rawSearch, ...pagination } = rawQuery;
+  const query = parseInput(paginationSchema, pagination);
+  const search = rawSearch?.trim().toLowerCase();
 
   const memberships = sortNewestFirst(
     getDatabase().memberships.filter((membership) => membership.userId === current.id),
@@ -154,7 +156,14 @@ export function listTeamsForUser(
     return team ? [{ ...toTeamView(team), role: membership.role }] : [];
   });
 
-  return paginate(items, query);
+  const matching = search
+    ? items.filter(
+        (team) =>
+          team.name.toLowerCase().includes(search) || team.slug.toLowerCase().includes(search),
+      )
+    : items;
+
+  return paginate(matching, query);
 }
 
 export function getTeam(actor: Actor, teamId: string): TeamWithRole {
