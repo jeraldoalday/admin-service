@@ -389,9 +389,11 @@ export function promoteSuccessorsForDeactivatedOwner(
  */
 export function readTeamMembers(
   teamId: string,
-  rawQuery: { page?: number; pageSize?: number } = {},
+  rawQuery: { page?: number; pageSize?: number; search?: string } = {},
 ): PaginatedResult<TeamMemberView> {
-  const query = parseInput(paginationSchema, rawQuery);
+  const { search: rawSearch, ...pagination } = rawQuery;
+  const query = parseInput(paginationSchema, pagination);
+  const search = rawSearch?.trim().toLowerCase();
 
   const memberships = sortOldestFirst(
     getDatabase().memberships.filter((membership) => membership.teamId === teamId),
@@ -411,13 +413,21 @@ export function readTeamMembers(
     ];
   });
 
-  return paginate(items, query);
+  const matching = search
+    ? items.filter(
+        (member) =>
+          member.displayName.toLowerCase().includes(search) ||
+          member.email.toLowerCase().includes(search),
+      )
+    : items;
+
+  return paginate(matching, query);
 }
 
 export function listTeamMembers(
   actor: Actor,
   teamId: string,
-  rawQuery: { page?: number; pageSize?: number } = {},
+  rawQuery: { page?: number; pageSize?: number; search?: string } = {},
 ): PaginatedResult<TeamMemberView> {
   requireTeamMembership(actor, teamId);
   return readTeamMembers(teamId, rawQuery);

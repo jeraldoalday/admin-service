@@ -53,7 +53,7 @@ data** in the sidebar puts it back to the seeded dataset and signs you out.
 | `/`               | signed in      | Overview — your teams, and for admins the platform totals and activity |
 | `/account`        | signed in      | Your own display name and password                                     |
 | `/teams`          | signed in      | Teams you belong to (searchable), and the form that creates one        |
-| `/teams/:teamId`  | member         | One team: members, invites, API keys, activity, and settings           |
+| `/teams/:teamId`  | member         | One team: members (searchable), invites, API keys, activity, settings  |
 | `/invites/:token` | signed in      | Accept an invite addressed to your account's email                     |
 | `/users`          | platform admin | Every account: search, filter, sort, edit, delete                      |
 | `/audit-logs`     | platform admin | Append-only history of every mutation, filterable by actor and text    |

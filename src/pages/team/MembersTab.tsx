@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useActor } from '@/app/sessionContext';
 import { useLiveQuery } from '@/app/store';
 import { DataTable, Pagination } from '@/components/DataTable';
-import { Badge, EmptyState, ErrorNotice, FieldGroup, Modal } from '@/components/ui';
+import { Badge, EmptyState, ErrorNotice, Field, FieldGroup, Modal, Toolbar } from '@/components/ui';
 import {
   permissions as permissionsApi,
   teams,
@@ -30,11 +30,14 @@ export function MembersTab({
 }): ReactNode {
   const actor = useActor();
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [pendingRemoval, setPendingRemoval] = useState<string | null>(null);
   const [editingPermissions, setEditingPermissions] = useState<TeamMemberView | null>(null);
 
-  const result = useLiveQuery(() => teams.listTeamMembers(actor, teamId, { page, pageSize: 10 }));
+  const result = useLiveQuery(() =>
+    teams.listTeamMembers(actor, teamId, { page, pageSize: 10, search }),
+  );
 
   function changeRole(userId: string, role: TeamRole): void {
     setError(null);
@@ -57,10 +60,26 @@ export function MembersTab({
 
   return (
     <>
+      <Toolbar>
+        <Field label="Search members">
+          <input
+            type="search"
+            value={search}
+            placeholder="Name or email"
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setPage(1);
+            }}
+          />
+        </Field>
+      </Toolbar>
+
       <ErrorNotice error={error} />
 
       {result.items.length === 0 ? (
-        <EmptyState>This team has no members.</EmptyState>
+        <EmptyState>
+          {search.trim() ? 'No members match this search.' : 'This team has no members.'}
+        </EmptyState>
       ) : (
         <DataTable columns={['Member', 'Email', 'Team role', 'Joined', '']}>
           {result.items.map((member) => (

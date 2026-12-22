@@ -36,6 +36,34 @@ describe('searching the teams a user belongs to', () => {
   });
 });
 
+describe("searching a team's members", () => {
+  it('matches a name or email case-insensitively and ignores surrounding whitespace', () => {
+    const admin = adminActor();
+    const platform = teamIdBySlug('platform');
+    const all = teams.listTeamMembers(admin, platform).items;
+    const target = all[0]!;
+
+    const byName = teams.listTeamMembers(admin, platform, {
+      search: `  ${target.displayName.toUpperCase()} `,
+    });
+    expect(byName.items.map((member) => member.userId)).toContain(target.userId);
+
+    const byEmail = teams.listTeamMembers(admin, platform, { search: target.email.toUpperCase() });
+    expect(byEmail.items.map((member) => member.userId)).toContain(target.userId);
+
+    expect(teams.listTeamMembers(admin, platform, { search: 'nobody-like-this' }).total).toBe(0);
+  });
+
+  it('treats a blank search as no filter', () => {
+    const admin = adminActor();
+    const platform = teamIdBySlug('platform');
+
+    expect(teams.listTeamMembers(admin, platform, { search: '   ' }).total).toBe(
+      teams.listTeamMembers(admin, platform).total,
+    );
+  });
+});
+
 describe('creating a team', () => {
   it('makes the creator its owner', () => {
     const mira = miraActor();
