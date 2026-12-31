@@ -47,16 +47,16 @@ data** in the sidebar puts it back to the seeded dataset and signs you out.
 
 ## Screens
 
-| Route             | Access         | What it does                                                           |
-| ----------------- | -------------- | ---------------------------------------------------------------------- |
-| `/sign-in`        | public         | Sign in or register; the first account ever created becomes an admin   |
-| `/`               | signed in      | Overview — your teams, and for admins the platform totals and activity |
-| `/account`        | signed in      | Your own display name and password                                     |
-| `/teams`          | signed in      | Teams you belong to (searchable), and the form that creates one        |
-| `/teams/:teamId`  | member         | One team: members (searchable), invites, API keys, activity, settings  |
-| `/invites/:token` | signed in      | Accept an invite addressed to your account's email                     |
-| `/users`          | platform admin | Every account: search, filter, sort, edit, delete                      |
-| `/audit-logs`     | platform admin | Append-only history of every mutation, filterable by actor and text    |
+| Route             | Access         | What it does                                                                       |
+| ----------------- | -------------- | ---------------------------------------------------------------------------------- |
+| `/sign-in`        | public         | Sign in or register; the first account ever created becomes an admin               |
+| `/`               | signed in      | Overview — your teams, and for admins the platform totals and activity             |
+| `/account`        | signed in      | Your own display name and password                                                 |
+| `/teams`          | signed in      | Teams you belong to (searchable), and the form that creates one                    |
+| `/teams/:teamId`  | member         | One team: members (searchable), invites (searchable), API keys, activity, settings |
+| `/invites/:token` | signed in      | Accept an invite addressed to your account's email                                 |
+| `/users`          | platform admin | Every account: search, filter, sort, edit, delete                                  |
+| `/audit-logs`     | platform admin | Append-only history of every mutation, filterable by actor and text                |
 
 Team screens only render the sections the caller's permissions cover, and the domain layer
 enforces the same rules independently — a screen you can reach still cannot perform an action

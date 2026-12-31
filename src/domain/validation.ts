@@ -168,6 +168,7 @@ export type CreateInviteInput = z.input<typeof createInviteSchema>;
 
 export const listInvitesQuerySchema = paginationSchema.extend({
   status: inviteStatusEnum.optional(),
+  search: z.string().optional(),
 });
 export type ListInvitesQuery = z.input<typeof listInvitesQuerySchema>;
 

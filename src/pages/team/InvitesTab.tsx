@@ -30,6 +30,7 @@ export function InvitesTab({
   const actor = useActor();
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<'all' | InviteStatus>('all');
+  const [search, setSearch] = useState('');
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<Exclude<TeamRole, 'OWNER'>>('MEMBER');
   const [error, setError] = useState<string | null>(null);
@@ -39,6 +40,7 @@ export function InvitesTab({
     teams.listInvites(actor, teamId, {
       page,
       pageSize: 10,
+      search,
       ...(status === 'all' ? {} : { status }),
     }),
   );
@@ -119,6 +121,17 @@ export function InvitesTab({
       )}
 
       <Toolbar>
+        <Field label="Search invites">
+          <input
+            type="search"
+            value={search}
+            placeholder="Email"
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setPage(1);
+            }}
+          />
+        </Field>
         <Field label="Status">
           <select
             value={status}

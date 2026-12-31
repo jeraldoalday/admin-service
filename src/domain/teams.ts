@@ -692,10 +692,13 @@ export function listInvites(
 ): PaginatedResult<TeamInviteView> {
   requireTeamPermission(actor, teamId, 'MANAGE_INVITES');
   const query = parseInput(listInvitesQuerySchema, rawQuery);
+  const search = query.search?.trim().toLowerCase();
 
   const matching = getDatabase().invites.filter(
     (invite) =>
-      invite.teamId === teamId && (!query.status || effectiveInviteStatus(invite) === query.status),
+      invite.teamId === teamId &&
+      (!query.status || effectiveInviteStatus(invite) === query.status) &&
+      (!search || invite.email.toLowerCase().includes(search)),
   );
 
   return paginate(sortNewestFirst(matching).map(toInviteView), query);

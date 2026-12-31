@@ -421,6 +421,34 @@ describe('invites', () => {
     expect(teams.listInvites(admin, platform, { status: 'ACCEPTED' }).total).toBe(1);
   });
 
+  it('can be searched by email, ignoring case and surrounding whitespace', () => {
+    const admin = adminActor();
+    const platform = teamIdBySlug('platform');
+    teams.createInvite(admin, platform, { email: 'alpha@example.com' });
+    teams.createInvite(admin, platform, { email: 'beta@example.com' });
+
+    const found = teams.listInvites(admin, platform, { search: '  ALPHA ' });
+    expect(found.items.map((invite) => invite.email)).toEqual(['alpha@example.com']);
+
+    expect(teams.listInvites(admin, platform, { search: 'nobody-like-this' }).total).toBe(0);
+    expect(teams.listInvites(admin, platform, { search: '   ' }).total).toBe(
+      teams.listInvites(admin, platform).total,
+    );
+  });
+
+  it('combines an email search with the status filter', () => {
+    const admin = adminActor();
+    const platform = teamIdBySlug('platform');
+    teams.createInvite(admin, platform, { email: 'alpha@example.com' });
+
+    expect(teams.listInvites(admin, platform, { search: 'alpha', status: 'PENDING' }).total).toBe(
+      1,
+    );
+    expect(teams.listInvites(admin, platform, { search: 'alpha', status: 'ACCEPTED' }).total).toBe(
+      0,
+    );
+  });
+
   it('cannot be accepted twice', () => {
     const admin = adminActor();
     const platform = teamIdBySlug('platform');
